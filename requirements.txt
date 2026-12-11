@@ -1,0 +1,6 @@
+# Web interface (tested with 1.68; graphs are drawn with st.graphviz_chart,
+# which renders DOT text in the browser, so no Graphviz install is needed)
+streamlit>=1.68
+
+# Automated tests
+pytest>=8.0

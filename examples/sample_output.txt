@@ -1,0 +1,309 @@
+======================================================================
+Example 1: Paper Figure 1 — saturation of a(ba)*b
+======================================================================
+Application : saturation
+Grammar     :
+  A -> a | B B
+  B -> A B | b
+Automaton   :
+  states: q0 q1 q2
+  start: q0
+  final: q2
+  q0 a q1
+  q1 b q2
+  q2 a q1
+Input       : Is A ∈ pre*(L)?  (A is the first variable, so it is the start symbol)
+Expected    : Yes
+Actual      : Yes
+Status      : PASS
+Why         : B ⇒ AB ⇒ ab, so A ⇒ BB ⇒* abab ∈ a(ba)*b; Figure 1 adds (q0, A, q2).
+Details     :
+  8 transitions added, 11 worklist steps
+
+======================================================================
+Example 2: Membership: aabb in {aⁿbⁿ}
+======================================================================
+Application : membership
+Grammar     :
+  S -> a S b | ε
+Automaton   :
+  states: q0 q1 q2 q3 q4
+  start: q0
+  final: q4
+  q0 a q1
+  q1 a q2
+  q2 b q3
+  q3 b q4
+Input       : aabb
+Expected    : Yes
+Actual      : Yes
+Status      : PASS
+Why         : S ⇒ aSb ⇒ aaSbb ⇒ aabb, so (q0, S, q4) must be added.
+Details     :
+  looked for (q0, S, q4)
+
+======================================================================
+Example 3: Membership: aab is not in {aⁿbⁿ}
+======================================================================
+Application : membership
+Grammar     :
+  S -> a S b | ε
+Automaton   :
+  states: q0 q1 q2 q3
+  start: q0
+  final: q3
+  q0 a q1
+  q1 a q2
+  q2 b q3
+Input       : aab
+Expected    : No
+Actual      : No
+Status      : PASS
+Why         : Unequal numbers of a's and b's.
+Details     :
+  looked for (q0, S, q3)
+
+======================================================================
+Example 4: Membership with an ambiguous grammar
+======================================================================
+Application : membership
+Grammar     :
+  S -> S S | a
+Automaton   :
+  states: q0 q1 q2 q3 q4
+  start: q0
+  final: q4
+  q0 a q1
+  q1 a q2
+  q2 a q3
+  q3 a q4
+Input       : aaaa
+Expected    : Yes
+Actual      : Yes
+Status      : PASS
+Why         : Several parse trees exist; one is enough.
+Details     :
+  looked for (q0, S, q4)
+
+======================================================================
+Example 5: Parsing an arithmetic expression
+======================================================================
+Application : parse
+Grammar     :
+  E -> E plus T | T
+  T -> T times F | F
+  F -> lp E rp | id
+Automaton   :
+  states: q0 q1 q2 q3 q4 q5
+  start: q0
+  final: q5
+  q0 id q1
+  q1 plus q2
+  q2 id q3
+  q3 times q4
+  q4 id q5
+Input       : id plus id times id
+Expected    : Yes
+Actual      : Yes
+Status      : PASS
+Why         : A leftmost derivation is rebuilt from the saturation reasons.
+Details     :
+  ⇒ E
+  ⇒ E plus T
+  ⇒ T plus T
+  ⇒ F plus T
+  ⇒ id plus T
+  ⇒ id plus T times F
+  ⇒ id plus F times F
+  ⇒ id plus id times F
+  ⇒ id plus id times id
+
+======================================================================
+Example 6: Nullable variables: pre*({ε})
+======================================================================
+Application : nullable
+Grammar     :
+  S -> A B | a
+  A -> ε | a A
+  B -> A | b
+Automaton   :
+  states: q
+  start: q
+  final: q
+Expected    : {A, B, S}
+Actual      : {A, B, S}
+Status      : PASS
+Why         : A -> ε, B -> A, S -> A B.
+
+======================================================================
+Example 7: Productive variables and emptiness: pre*(T*)
+======================================================================
+Application : productive
+Grammar     :
+  S -> A | B
+  A -> a A
+  B -> b
+Automaton   :
+  states: q
+  start: q
+  final: q
+  q a q
+  q b q
+Expected    : {B, S}
+Actual      : {B, S}
+Status      : PASS
+Why         : A -> a A never terminates, so A is unproductive.
+Details     :
+  language is non-empty
+
+======================================================================
+Example 8: Empty language
+======================================================================
+Application : productive
+Grammar     :
+  S -> a S | A
+  A -> A b
+Automaton   :
+  states: q
+  start: q
+  final: q
+  q a q
+  q b q
+Expected    : ∅
+Actual      : ∅
+Status      : PASS
+Why         : No variable can finish; S ∉ pre*(T*), so L(G) = ∅.
+Details     :
+  language is EMPTY
+
+======================================================================
+Example 9: Reachable variables: S ∈ pre*(Σ* A Σ*)
+======================================================================
+Application : reachable
+Grammar     :
+  S -> a A
+  A -> b
+  B -> A
+Automaton   :
+  states: p r
+  start: p
+  final: r
+  p A p
+  p B p
+  p S p
+  p a p
+  p b p
+  p A r
+  r A r
+  r B r
+  r S r
+  r a r
+  r b r
+Expected    : {A, S}
+Actual      : {A, S}
+Status      : PASS
+Why         : B never appears in a sentential form derived from S.
+Details     :
+  one Σ*XΣ* automaton per variable X; shown above for X = A
+
+======================================================================
+Example 10: Useful variables: pre*(T* A T*) ∩ pre*(T*)
+======================================================================
+Application : useful
+Grammar     :
+  S -> A B | a
+  A -> a
+  B -> B b
+Automaton   :
+  states: p r
+  start: p
+  final: r
+  p a p
+  p b p
+  p A r
+  r a r
+  r b r
+Expected    : {S}
+Actual      : {S}
+Status      : PASS
+Why         : B is unproductive, so A (always next to B) is useless too.
+Details     :
+  one T*XT* automaton per variable X (shown for X = A), plus pre*(T*)
+
+======================================================================
+Example 11: Finiteness: a finite language
+======================================================================
+Application : finiteness
+Grammar     :
+  S -> a A | b A
+  A -> a | b
+Automaton   :
+  states: p0 p1 r0 r1
+  start: p0
+  final: r1
+  p0 a p1
+  p0 b p1
+  p0 S r0
+  p1 a p1
+  p1 b p1
+  p1 S r1
+  r0 a r1
+  r0 b r1
+  r1 a r1
+  r1 b r1
+Expected    : finite
+Actual      : finite
+Status      : PASS
+Why         : L = {aa, ab, ba, bb}.
+Details     :
+  one T+XT* ∪ T*XT+ automaton per useful X (shown for X = start)
+
+======================================================================
+Example 12: Finiteness: an infinite language
+======================================================================
+Application : finiteness
+Grammar     :
+  S -> a S b | ε
+Automaton   :
+  states: p0 p1 r0 r1
+  start: p0
+  final: r1
+  p0 a p1
+  p0 b p1
+  p0 S r0
+  p1 a p1
+  p1 b p1
+  p1 S r1
+  r0 a r1
+  r0 b r1
+  r1 a r1
+  r1 b r1
+Expected    : infinite
+Actual      : infinite
+Status      : PASS
+Why         : S ⇒ a S b with uv = ab ≠ ε.
+Details     :
+  witness: S ⇒ a S b
+  one T+XT* ∪ T*XT+ automaton per useful X (shown for X = start)
+
+======================================================================
+Example 13: Intersection with a regular language: S ∈ pre*(b a*)?
+======================================================================
+Application : saturation
+Grammar     :
+  S -> a S b | ε
+Automaton   :
+  states: p r
+  start: p
+  final: r
+  p b r
+  r a r
+Input       : Is S ∈ pre*(L)?  i.e. does some word of b a* belong to {aⁿbⁿ}?
+Expected    : No
+Actual      : No
+Status      : PASS
+Why         : Every non-empty word of {aⁿbⁿ} starts with a.
+Details     :
+  5 transitions added, 7 worklist steps
+
+13/13 examples gave the expected result.
